@@ -1,116 +1,102 @@
-# Cloud AI Troubleshoot
+# Azure Hybrid Agentic AIOps
 
-**Hybrid Enterprise AI-Assisted L2/L3 Troubleshooting Platform**
+**Azure-first | Terraform-driven | On-demand Hybrid AI L2/L3 Troubleshooting Lab**
 
-> **Status:** Architecture and roadmap baseline. The Azure AI components are planned, not yet deployed.
+> Architecture target and learning roadmap. Cloud resources are not yet deployed. This repository currently retains the name `Cloud-AI-Troubleshoot` until its GitHub repository name is changed.
 
-## 1. Project Purpose
+## Purpose
 
-Build an enterprise-style troubleshooting platform using a local Hyper-V test environment and an **Azure-hosted AI architecture**. The platform will investigate Windows endpoint and infrastructure incidents, run authorized L2/L3 diagnostics, correlate evidence, recommend solutions, and produce comprehensive escalation reports for human engineers.
+Build a realistic, cost-controlled enterprise troubleshooting platform and gain hands-on experience with Azure architecture, infrastructure as code, Kubernetes, observability, security, AI engineering, MCP and agent orchestration.
 
-**Initial goal:** AI-assisted diagnostics and recommendations, **not automatic remediation**.
+**Phase-one outcome:** Evidence-based, read-only L2/L3 diagnostics, root-cause hypotheses, actionable recommendations and engineer-ready escalation reports. **No autonomous remediation.**
 
-**Long-term vision:** Governed Agentic AIOps after diagnostic accuracy, safety, and operational reliability have been demonstrated.
+**Long-term outcome:** Evaluated, human-governed Agentic AIOps.
 
-## 2. Architecture Layers & Technologies
+## Architecture Layers
 
-| Layer | Location | Technologies | Purpose |
+| Layer | Location | Planned technologies | Responsibility |
 |---|---|---|---|
-| 1. Enterprise Infrastructure | On-prem Hyper-V | Windows Server 2025, AD DS, DNS, GPO, Windows 11 Client, Linux Server | Simulate an enterprise and reproduce incidents |
-| 2. Observability & Telemetry | On-prem | Prometheus, Grafana, Loki, Alloy, Alertmanager, Node/Windows Exporters, Blackbox Exporter | Collect and inspect monitoring signals |
-| 3. Hybrid Integration | Azure + on-prem | Azure Arc, Azure Monitor Agent, Azure Monitor, Log Analytics, secure outbound connectivity | Connect selected systems and securely transfer evidence |
-| 4. Diagnostic Execution | On-prem controlled runner | PowerShell, Python, approved diagnostic scripts | Execute only allowlisted read-only diagnostics |
-| 5. AI Tool Access | Azure | **Azure-hosted MCP Server**, proposed Azure Container Apps hosting | Authenticated diagnostic tools and auditing |
-| 6. AI Agents | Azure | Microsoft Foundry, suitable Azure-hosted AI models | Observability investigation, Windows L2 diagnostics, L3 root-cause assessment, technical reporting |
-| 7. Orchestration | Azure | Microsoft Agent Framework | Governed multi-agent coordination, routing, decision gates |
-| 8. Workflow & Automation | Azure | Azure Logic Apps, Azure Functions (as appropriate) | Incident triggers, controlled workflows and escalation |
-| 9. Security & Governance | Azure + on-prem | Microsoft Entra ID, Managed Identity, RBAC, Key Vault, audit logs, least privilege | Security boundaries, secrets, traceability and oversight |
-| 10. IaC & DevOps | GitHub + Azure | Git, GitHub, Terraform, CI validation | Portable, reproducible, version-controlled deployment |
+| Enterprise testbed | Existing Hyper-V | Windows Server 2025, AD DS, DNS, GPO, Windows 11 client, Linux Server | Simulated production-like incidents |
+| Hybrid onboarding | Azure + on-prem | Azure Arc, Azure Monitor Agent, Data Collection Rules, secure outbound connector | Inventory and telemetry ingestion |
+| Cloud observability | Azure | Azure Monitor, Log Analytics, KQL, Alerts, Workbooks, Application Insights when needed | **Primary** monitoring and incident evidence |
+| Kubernetes learning | Azure | AKS, Kubernetes, Helm, container registry as required | Deploy selected cloud-native diagnostic/AI workloads |
+| Tool execution | Azure + on-prem | Azure-hosted MCP Server, Azure Container Apps or AKS, allowlisted on-prem runner | Authenticated read-only diagnostic tools |
+| AI intelligence | Azure | Microsoft Foundry, AI models, specialized agents | L2/L3 analysis and technical reporting |
+| Orchestration | Azure | Microsoft Agent Framework, Logic Apps, Functions as appropriate | Route incidents, invoke tools, manage approvals |
+| Security | Azure | Entra ID, RBAC, Managed Identity, Key Vault, logging | Least privilege and auditable operations |
+| IaC and delivery | GitHub + Azure | Terraform, GitHub Actions, Kubernetes manifests/Helm | Reproducible deployments and teardown |
+| Cost control | Azure + Terraform | Cost Management Budgets, alerts, tagging, short-lived environments | Minimize idle resources and spending |
 
-**Scope boundary:** These are proposed target technologies, not a claim that they are all installed. Detailed Monitoring VM configuration and implementation status will be added only after the pending configuration and verification are completed.
+The existing on-prem Prometheus/Grafana/Loki stack is retained as a **fallback/comparison baseline**, not the primary future observability platform. Its detailed configuration is intentionally excluded until the separate Monitoring VM validation work is complete.
 
-## 3. Logical Workflow
+## Target Incident Workflow
 
 ```text
-Enterprise Endpoint Incident / Alert
-               |
-               v
-    Observability and Incident Intake
-               |
-               v
-       Azure Workflow / Orchestrator
-               |
-               v
-    Specialized AI Diagnostic Agents
-               |
-               v
-       Azure-hosted MCP Server
-               |
-               v
- Secure Hybrid Connector / Diagnostic Runner
-               |
-               v
- Read-only On-Prem Endpoint Diagnostics
-               |
-               v
- Evidence Correlation / Root Cause Assessment
-               |
-               v
- Recommended Solutions + Escalation Report
-               |
-               v
-        Human Engineer Decision
+Windows 11 / Windows Server / Linux incident
+                 |
+          Azure Monitor / Logs
+                 |
+           Alert / Logic App
+                 |
+       Azure AI Orchestrator
+                 |
+       Specialized AI Agents
+                 |
+         Azure-hosted MCP
+                 |
+   Secure on-prem diagnostic runner
+                 |
+      Allowlisted read-only checks
+                 |
+    Evidence / RCA / Recommendations
+                 |
+       L2/L3 Escalation Report
+                 |
+          Human Engineer
 ```
 
-Azure Arc alone is not a general remote command execution mechanism. A separately controlled runner or approved integration is required for secure on-prem diagnostics.
+Azure Arc alone does not provide unrestricted remote diagnostic command execution. Use a separately authorized connector/runner. Never expose public inbound RDP, WinRM or SSH for this workflow.
 
-## 4. Initial Diagnostic Use Cases
+## Terraform-first, AKS where valuable
 
-- Windows 11 endpoint OS, services, Event Logs, application crashes and update failures.
-- Domain authentication, AD connectivity, GPO processing and DNS.
-- TCP connectivity, routes and service dependencies.
-- CPU, memory, disk and performance incidents.
-- Windows Server and Linux service dependencies.
-- Incident timelines and cross-source correlation.
+- Use Terraform for Azure resource groups, networking, identities/role assignments where supported, monitoring resources, DCRs, AKS and supporting infrastructure.
+- Use AKS for hands-on Kubernetes learning and selected containerized services **when orchestration, scaling, deployment or networking behavior is part of the exercise**.
+- Prefer scale-to-zero Azure Container Apps for an inexpensive MCP baseline when AKS is unnecessary.
+- Keep reproducible manifests/Helm configurations and avoid manual configuration drift.
+- Use separate state and lifecycle boundaries for durable foundation and temporary experiments; do not commit state files or secrets.
 
-## 5. Expected L2/L3 Escalation Package
+## On-demand cost strategy
 
-1. Incident ID, system, timestamps and impact.
-2. Executed diagnostic checks with actual outputs.
-3. Relevant alerts, metrics, logs and evidence.
-4. Verified findings clearly separated from hypotheses.
-5. Root-cause assessment, uncertainty and missing checks.
-6. Recommended solutions with risks, validation steps and rollback considerations.
-7. Escalation owner and next engineering actions.
+**Not 24/7.** Provision → deploy → test → collect reports → validate → teardown.
 
-**No changes or autonomous remediation in the first release.**
+1. **Persistent minimum:** GitHub source, safely stored Terraform state, necessary retained logs/artifacts, and selected identities/metadata. These may still have charges.
+2. **Ephemeral test environment:** AKS node pools/cluster, MCP hosting, optional managed dashboards and temporary compute. Create with Terraform when needed; delete after testing.
+3. **Usage-based services:** Consumption AI model calls and Logic Apps where applicable; enforce test limits.
+4. **Telemetry controls:** Filter Windows/Linux events through DCRs; set ingestion/retention policy; avoid noisy logs.
+5. **Cost safeguards:** Azure Budget alerts, cost estimates, tags, daily cost review and teardown checklist. Budget alerts **do not hard-stop charges**.
+6. **Avoid idle fixed-cost services:** Do not leave VPN/NAT gateways, AKS nodes, dedicated model capacity or managed dashboards active without a reason.
+7. **Destroy safely:** Back up important evidence first; review Terraform plan; never destroy shared/persistent foundation unintentionally.
 
-## 6. Delivery Roadmap
+**Caveat:** Stopping a workload is not the same as stopping every charge. Storage, retained logs, IPs, network gateways and some managed resources can still cost money. AKS Free tier does not make VM nodes free.
 
-| Phase | Objective | Exit Criteria |
-|---|---|---|
-| **1 — Monitoring Readiness** | Finish validation, portability, scalability, backup/security review and Git synchronization | Configuration review and PASS checks |
-| **2 — Enterprise Lab** | Configure AD DS/DNS on Windows Server 2025; build and domain-join Windows 11 Client | DNS, domain join, GPO and monitoring PASS |
-| **3 — Azure Foundation** | Terraform, resource organization, budget alerts, identities, secure hybrid integration | Deployment and connectivity PASS |
-| **4 — Cloud AI Architecture** | Azure-hosted MCP, Foundry agents, orchestrator, workflows and diagnostic tooling | Controlled read-only end-to-end tool execution PASS |
-| **5 — L2/L3 Validation** | Reproduce incidents; evaluate investigations, recommendations and escalation reports | Repeatable cases, evidence quality and human review PASS |
-| **6 — Agentic AIOps (future)** | Explore approval-gated remediation, verification and rollback | Separate safety review and approval |
+## Project Phases
 
-## 7. Engineering Principles
+1. **On-prem enterprise readiness:** Complete AD DS/DNS/GPO on existing Windows Server 2025; create and domain-join Windows 11 client. Preserve existing Monitoring VM baseline.
+2. **Azure foundation:** Terraform, resource groups, network design, identities, cost alerts, secure hybrid onboarding.
+3. **Azure-native observability:** Azure Arc/AMA/DCR, Log Analytics, KQL, Azure Monitor Alerts and Workbooks.
+4. **AKS learning lab:** Cluster provisioning with Terraform; deploy, observe, scale and delete a containerized service.
+5. **Cloud AI platform:** Microsoft Foundry agents, Azure-hosted MCP, Agent Framework, workflows, restricted on-prem diagnostic runner.
+6. **End-to-end troubleshooting:** Reproduce incidents; collect evidence; validate AI findings and escalation reports.
+7. **Future Agentic AIOps:** Evaluate human-approved remediation, rollback and safety controls only after demonstrated reliability.
 
-- **Cloud-first intelligence:** Agents, orchestrators, MCP, workflows and AI reporting in Azure.
-- **On-prem execution:** Enterprise workloads, telemetry sources and restricted diagnostic runners in Hyper-V.
-- **Read-only by design:** No arbitrary shell access, restarts, configuration edits or autonomous remediation.
-- **Evidence before conclusions:** Unknown root causes and missing evidence must be explicitly stated.
-- **Production portability and scalability:** Externalize environment-specific values; reproducible deployments; keep secrets out of Git.
-- **Security and audit:** Least privilege, identity-based permissions, logging, no public inbound RDP/WinRM/SSH.
-- **Controlled changes:** Backup → Audit → Change → Validate → PASS → Git.
-- **Cost discipline:** Azure budgets, selective log ingestion and controlled AI usage.
+## Engineering Quality Gates
 
-## 8. Next Documentation Milestone
+- Backup → audit → Terraform plan → approved apply → diagnostics → PASS checks → version-controlled change.
+- No passwords, tokens, private keys, internal identifiers or persistent app data in Git.
+- Separate verified facts from hypotheses in every AI report.
+- All initial diagnostic tools are read-only, allowlisted, logged and least-privileged.
+- Do not mark planned services as deployed without real validation.
 
-This initial README includes **project purpose, architectural layers, technologies, target workflow, deliverables and roadmap only**. Detailed Monitoring VM changes, validated configurations and implementation notes will be added **after the current Monitoring VM work has been completed**.
+## Scope Note
 
----
-**Current milestone:** Read-only AI L2/L3 Diagnostics, Recommendations and Escalation  
-**Future milestone:** Governed Agentic AIOps
+This README documents **purpose, target layers, technologies, roadmap and cost-control approach**. The existing Monitoring VM configuration and implementation history will be documented later, after its configuration and validation are complete.
