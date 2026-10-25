@@ -1,6 +1,8 @@
 import asyncio
 import os
+import json
 
+from aiops_agents.tools.azure_monitor import get_recent_diagnostics
 from azure.identity.aio import AzureCliCredential
 from azure.identity import get_bearer_token_provider
 from agent_framework import Agent
@@ -55,9 +57,14 @@ Return:
 
 
 async def main():
+    events = get_recent_diagnostics(limit=5)
+
     incident = (
-        "Windows 11 clients cannot resolve internal domain names. "
-        "The Windows Server DNS service may be stopped."
+        "Analyze the following real Azure Monitor diagnostic events. "
+        "Do not assume they represent an active incident. "
+        "If all events are successful connectivity tests, report that "
+        "no infrastructure failure is confirmed.\n\n"
+        + json.dumps(events, indent=2, default=str)
     )
 
     response = await agent.run(incident)
