@@ -78,3 +78,36 @@ def authorize_request(request: GatewayRequest) -> PolicyResult:
             correlation_id=request.correlation_id,
         )
     )
+
+def authorize_windows_request(
+    request: GatewayRequest,
+) -> PolicyResult:
+    """Windows authentication entry point. Fail closed."""
+
+    from aiops_agents.identity.windows_auth_adapter import (
+        WindowsAuthRequest,
+        WindowsAuthenticationAdapter,
+    )
+
+    adapter = WindowsAuthenticationAdapter()
+
+    try:
+        adapter.authenticate(
+            WindowsAuthRequest(
+                correlation_id=request.correlation_id,
+            )
+        )
+    except Exception:
+        return PolicyResult(
+            decision=PolicyDecision.DENY,
+            reason="Windows authentication failed or unavailable",
+            correlation_id=request.correlation_id,
+        )
+
+    # Authentication success is not sufficient for authorization.
+    # Trusted context issuance is not implemented yet.
+    return PolicyResult(
+        decision=PolicyDecision.DENY,
+        reason="Trusted Windows authorization context unavailable",
+        correlation_id=request.correlation_id,
+    )
