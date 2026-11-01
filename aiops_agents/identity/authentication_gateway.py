@@ -18,7 +18,11 @@ from aiops_agents.policy.policy_engine import (
     PolicyResult,
     evaluate_policy,
 )
-
+from aiops_agents.identity.authorization_context import (
+    AuthorizationContext,
+    AuthorizationContextError,
+    validate_authorization_context,
+)
 
 @dataclass(frozen=True)
 class GatewayRequest:
@@ -52,6 +56,20 @@ def authorize_request(request: GatewayRequest) -> PolicyResult:
             correlation_id=request.correlation_id,
         )
 
+    try:
+        context = AuthorizationContext(
+            subject_id=identity.subject_id,
+            identity_provider=identity.identity_provider,
+            roles=identity.roles,
+            correlation_id=identity.correlation_id,
+        )
+        validate_authorization_context(context)
+    except (AuthorizationContextError, TypeError, ValueError):
+        return PolicyResult(
+            decision=PolicyDecision.DENY,
+            reason="Trusted authorization context unavailable",
+            correlation_id=request.correlation_id,
+        )
     return evaluate_policy(
         PolicyRequest(
             target=request.target,
@@ -60,4 +78,3 @@ def authorize_request(request: GatewayRequest) -> PolicyResult:
             correlation_id=request.correlation_id,
         )
     )
-
