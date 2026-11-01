@@ -1,19 +1,34 @@
 
 #Requires -Modules ActiveDirectory
 
-[CmdletBinding()]
+[CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'High')]
 param(
     [Parameter(Mandatory = $true)]
     [string]$SearchBase,
 
     [Parameter(Mandatory = $true)]
-    [string]$GroupIdentity
+    [string]$GroupIdentity,
+
+    [switch]$Apply,
+
+    [string]$LogPath
 )
 
 $ErrorActionPreference = 'Stop'
 
-Write-Host "=== AIOPS WEF Client Membership Audit ===" -ForegroundColor Cyan
-Write-Host "Mode: DRY-RUN (Read Only)"
+function Write-Audit {
+    param([string]$Message)
+
+    $entry = "{0} {1}" -f (Get-Date -Format 'o'), $Message
+    Write-Host $entry
+
+    if ($LogPath) {
+        Add-Content -LiteralPath $LogPath -Value $entry
+    }
+}
+
+Write-Audit "=== AIOPS WEF Membership Sync ==="
+Write-Audit "Mode: $(if ($Apply) { 'APPLY' } else { 'DRY-RUN' })"
 
 try {
     $group = Get-ADGroup -Identity $GroupIdentity
@@ -27,15 +42,27 @@ try {
 
     foreach ($client in $clients) {
         if ($client.DistinguishedName -in $members) {
-            Write-Host "[PASS] $($client.Name) - Already authorized" -ForegroundColor Green
+            Write-Audit "[PASS] $($client.Name) - Already authorized"
+            continue
         }
-        else {
-            Write-Host "[PENDING] $($client.Name) - Would add to WEF group" -ForegroundColor Yellow
+
+        if (-not $Apply) {
+            Write-Audit "[DRY-RUN] $($client.Name) - Would add"
+            continue
+        }
+
+        if ($PSCmdlet.ShouldProcess(
+            $client.Name,
+            "Add computer to $($group.Name)"
+        )) {
+            Add-ADGroupMember -Identity $group -Members $client
+            Write-Audit "[ADDED] $($client.Name)"
         }
     }
 
-    Write-Host "Total clients checked: $($clients.Count)"
+    Write-Audit "Total clients checked: $($clients.Count)"
 }
 catch {
-    Write-Error "Audit failed: $($_.Exception.Message)"
+    Write-Audit "[ERROR] $($_.Exception.Message)"
+    throw
 }
