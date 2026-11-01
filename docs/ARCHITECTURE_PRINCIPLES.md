@@ -35,3 +35,78 @@ These rules apply to **every existing and future VM, container, service, Azure r
 - Existing Monitoring VM: retain as secondary/fallback; detailed configuration to be documented after its separate final validation.
 - Next: Azure foundation, observability, AKS/MCP where useful, Foundry agents and end-to-end L2/L3 demonstrations.
 - The organization may consider financing based on progress; funding and promotion are possibilities, **not commitments**. Preserve environment separation and licensing/usage permissions.
+
+## Enterprise Conversational AIOps — Architecture Decisions (2026-11-01)
+
+### 1. Enterprise Vision
+- Natural-language AI Infrastructure Administrator for Windows, Linux, Hyper-V and Azure.
+- Interactive, evidence-based L2/L3 diagnostics with iterative tool execution.
+- Monitoring is a first-class capability, including metrics, logs, alerts and endpoint dashboards.
+- Support multi-tenant, multi-forest, multi-domain, multi-site and multi-VLAN environments through configurable, distributed execution runners.
+- The initial MVP validates the architecture on one real Windows 11 endpoint; it does not represent completed enterprise-wide deployment.
+
+### 2. Logical Architecture
+- Conversational AI Orchestrator.
+- Monitoring and Observability Layer.
+- Dynamic Authorization Policy Engine.
+- Secure Diagnostic and Privileged Execution Gateway.
+- Distributed Infrastructure Runners.
+- Scheduling and Workflow Engine.
+- Centralized Audit and Reporting.
+
+These components must remain logically separated with versioned interfaces.
+
+### 3. Dynamic Authorization Policies
+- Authentication requirements are configurable, not hard-coded into AI prompts or PowerShell scripts.
+- Policies evaluate user identity, role, tenant, target, action, risk and environment.
+- Supported decisions include:
+  - ALLOW: Existing authenticated session and sufficient authorization.
+  - STEP_UP: Additional secure authentication required.
+  - APPROVAL: Additional authorized human approval required.
+  - DENY: Execution prohibited.
+- Policy administrators can change requirements without modifying the AI Orchestrator or execution modules.
+- Policy changes require authorization, versioning and audit.
+- Every execution must be authorized; ALLOW never means bypassing operating-system permissions.
+
+### 4. Privileged Execution
+- Passwords and privileged credentials must never be entered into the AI conversation or exposed to the LLM.
+- Authentication challenges occur through a separate trusted interface.
+- The LLM must not receive unrestricted administrative credentials or arbitrary privileged command execution.
+- Privileged operations use scoped execution identities, allowlisted capabilities and least privilege.
+- Step-up authentication verifies the requester; it does not automatically grant additional operating-system permissions.
+- Additional human approval is required only when mandated by policy.
+- The execution gateway independently validates authorization before performing actions.
+
+### 5. Scheduled Operations
+- Administrators may request immediate or scheduled infrastructure actions through natural language.
+- Scheduling requires explicit target, action, timezone and execution-time confirmation.
+- Scheduled jobs retain the authenticated requester identity and authorization evidence.
+- Authorization, target eligibility and applicable security policies must be revalidated before execution.
+- Jobs must support cancellation, execution status, failure handling and post-execution verification.
+
+### 6. Enterprise Audit and Accountability
+- Record who requested, authenticated, authorized and executed each operation.
+- Record target, requested action, timestamps, policy version, correlation ID, execution result and verification evidence.
+- Audit records must be tamper-resistant, access-controlled and retained according to organizational policy.
+- Authorized management users may query audit history through the AI interface.
+- AI responses about execution or audit history must be grounded in actual backend records.
+
+### 7. Initial MVP Target — 2026-11-30
+- Real conversational AI connected to Azure AI Foundry.
+- Real Windows 11 diagnostics through a controlled gateway.
+- Monitoring integration using actual infrastructure telemetry.
+- Initial policy-driven authorization and controlled administrative action.
+- Execution verification and audit evidence.
+- Demonstrate modular enterprise extensibility without claiming full production readiness.
+
+### 8. Implementation Status
+- Azure AI Foundry conversational connectivity: PASS.
+- Hyper-V VM discovery: PASS.
+- PowerShell Direct connectivity to Windows 11: PASS.
+- Real network adapter diagnostics: PASS.
+- Administrative token verification: PASS.
+- AI Diagnostic Gateway integration: PENDING.
+- Dynamic Policy Engine implementation: PENDING.
+- Privileged Execution Gateway implementation: PENDING.
+- Scheduling and centralized audit implementation: PENDING.
+
